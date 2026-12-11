@@ -16,8 +16,9 @@ public class ElectricityWireColors : IModApi
     // Doesn't actually update the color on the mesh (call `TogglePulse`)
     private static void UpdateWireColor(IWireNode wire, TileEntityPowered te)
     {
-        PowerItem pitem = te?.GetPowerItem();
-        if (te == null || wire == null || pitem == null) return;
+        if (te == null || wire == null) return;
+        PowerItem pitem = te.GetPowerItem();
+        if (pitem == null) return;
         if (pitem.Parent != null && pitem.PowerItemType == pitem.Parent.PowerItemType)
         {
             if (te.PowerItemType == PowerItem.PowerItemTypes.TripWireRelay)
@@ -45,21 +46,27 @@ public class ElectricityWireColors : IModApi
     private static void UpdateParentWire(PowerItem item)
     {
         if (item == null || item.Parent == null) return;
-        if (item.Parent.TileEntity == null) return;
-        // Get all wires of the parent (ours included)
-        List<IWireNode> wires = item.Parent.TileEntity.currentWireNodes;
-        // Now process all wires of parent
-        foreach (var wire in wires)
+        TileEntityPowered parentTileEntity = item.Parent.TileEntity;
+        if (parentTileEntity == null) return;
+        List<IWireNode> wires = parentTileEntity.currentWireNodes;
+        List<Vector3i> wireDataList = parentTileEntity.wireDataList;
+        if (wires == null || wireDataList == null) return;
+
+        World world = GameManager.Instance == null ? null : GameManager.Instance.World;
+        WireManager wireManager = WireManager.HasInstance ? WireManager.Instance : null;
+        bool showPulse = wireManager != null && wireManager.ShowPulse;
+
+        for (int i = 0; i < wires.Count; i++)
         {
-            // Check if the wire has the same end position
-            // Note: we could probably get rid of this check
-            // Would do a little more work, but still correct!?
-            // Note: check is buggy since it seems `GetEndPosition`
-            // returns "local" positions when save is loaded!?
-            // if (wire.GetEndPosition() != item.Position) continue;
-            UpdateWireColor(wire, item.TileEntity);
-            if (WireManager.HasInstance == false) continue;
-            wire.TogglePulse(WireManager.Instance.ShowPulse);
+            if (i >= wireDataList.Count || world == null) continue;
+            TileEntityPowered tileEntity =
+                world.GetTileEntity(wireDataList[i]) as TileEntityPowered;
+            if (tileEntity == null) continue;
+
+            IWireNode wire = wires[i];
+            UpdateWireColor(wire, tileEntity);
+            if (wireManager != null)
+                wire.TogglePulse(showPulse);
         }
     }
 
@@ -72,6 +79,7 @@ public class ElectricityWireColors : IModApi
         static void Prefix(FastWireNode __instance, bool isOn)
         {
             if (isOn == false) return;
+            if (GameManager.Instance == null || GameManager.Instance.World == null) return;
             World world = GameManager.Instance.World;
             Vector3i pos = new Vector3i(__instance.GetEndPosition());
             if (world.GetTileEntity(pos) is TileEntityPowered tileEntity)
@@ -87,12 +95,8 @@ public class ElectricityWireColors : IModApi
     [HarmonyPatch("IsPoweredChanged")]
     public class PowerConsumer_IsPoweredChanged
     {
-        static void Postfix(PowerConsumer __instance,
-            bool newPowered, ref bool ___isPowered)
+        static void Postfix(PowerConsumer __instance)
         {
-            // Sometimes this is set right after we ran
-            // Seems safe to assume that this will stay
-            ___isPowered = newPowered;
             UpdateParentWire(__instance);
         }
     }
@@ -103,12 +107,8 @@ public class ElectricityWireColors : IModApi
     [HarmonyPatch("IsPoweredChanged")]
     public class PowerItem_IsPoweredChanged
     {
-        static void Postfix(PowerItem __instance,
-            bool newPowered, ref bool ___isPowered)
+        static void Postfix(PowerItem __instance)
         {
-            // Sometimes this is set right after we ran
-            // Seems safe to assume that this will stay
-            ___isPowered = newPowered;
             UpdateParentWire(__instance);
         }
     }

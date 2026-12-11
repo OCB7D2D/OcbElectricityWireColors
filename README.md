@@ -1,4 +1,4 @@
-# OCB Electricity Wire Colors Mod - 7 Days to Die (V2.1) Addon
+# OCB Electricity Wire Colors Mod - 7 Days to Die (V3.4) Addon
 
 This Mod changes the wire pulse color according to the power state.
 It makes it easier to see which part of your cable-mess is missing
@@ -23,6 +23,7 @@ Only clone or download the repo if you know what you do!
 
 ### Unreleased
 
+- Correct wire pulse colors independently for each parent connection
 - Update compatibility for 7 Days to Die V3.4
 
 ### Version 1.4.0
@@ -69,7 +70,7 @@ Only clone or download the repo if you know what you do!
 
 ## Compatibility
 
-Developed initially for version A20(b238), updated through A21.2(b37).
+Developed initially for version A20(b238), updated for V3.4.
 
 [1]: https://github.com/OCB7D2D/OcbElectricityOverhaul
 [2]: https://github.com/OCB7D2D/OcbElectricityWireColors/releases
