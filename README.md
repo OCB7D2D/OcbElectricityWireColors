@@ -23,6 +23,7 @@ Only clone or download the repo if you know what you do!
 
 ### Unreleased
 
+- Fix wire colors when some destination chunks are unloaded
 - Correct wire pulse colors independently for each parent connection
 - Update compatibility for 7 Days to Die V3.4
 

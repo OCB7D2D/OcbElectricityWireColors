@@ -49,21 +49,20 @@ public class ElectricityWireColors : IModApi
         TileEntityPowered parentTileEntity = item.Parent.TileEntity;
         if (parentTileEntity == null) return;
         List<IWireNode> wires = parentTileEntity.currentWireNodes;
-        List<Vector3i> wireDataList = parentTileEntity.wireDataList;
-        if (wires == null || wireDataList == null) return;
+        if (wires == null) return;
 
         World world = GameManager.Instance == null ? null : GameManager.Instance.World;
+        if (world == null) return;
         WireManager wireManager = WireManager.HasInstance ? WireManager.Instance : null;
         bool showPulse = wireManager != null && wireManager.ShowPulse;
 
-        for (int i = 0; i < wires.Count; i++)
+        foreach (IWireNode wire in wires)
         {
-            if (i >= wireDataList.Count || world == null) continue;
+            if (wire == null) continue;
             TileEntityPowered tileEntity =
-                world.GetTileEntity(wireDataList[i]) as TileEntityPowered;
+                world.GetTileEntity(new Vector3i(wire.GetEndPosition())) as TileEntityPowered;
             if (tileEntity == null) continue;
 
-            IWireNode wire = wires[i];
             UpdateWireColor(wire, tileEntity);
             if (wireManager != null)
                 wire.TogglePulse(showPulse);
