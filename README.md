@@ -21,7 +21,7 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
-### Unreleased
+### Version 1.5.0
 
 - Fix wire colors when some destination chunks are unloaded
 - Correct wire pulse colors independently for each parent connection
