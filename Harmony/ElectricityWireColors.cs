@@ -6,14 +6,9 @@ using System.Collections.Generic;
 public class ElectricityWireColors : IModApi
 {
 
-    // Dynamic accessors for private fields
-    static FieldInfo fieldCurrentWireNodes;
-
-    // Entry class for A20 patching
     public void InitMod(Mod mod)
     {
         Log.Out(" Loading Patch: " + this.GetType().ToString());
-        fieldCurrentWireNodes = AccessTools.Field(typeof(TileEntityPowered), "currentWireNodes");
         new Harmony(GetType().ToString()).PatchAll(Assembly.GetExecutingAssembly());
     }
 
@@ -52,9 +47,7 @@ public class ElectricityWireColors : IModApi
         if (item == null || item.Parent == null) return;
         if (item.Parent.TileEntity == null) return;
         // Get all wires of the parent (ours included)
-        // Would be cool if parent wire would be stored here
-        List<IWireNode> wires = fieldCurrentWireNodes.
-            GetValue(item.Parent.TileEntity) as List<IWireNode>;
+        List<IWireNode> wires = item.Parent.TileEntity.currentWireNodes;
         // Now process all wires of parent
         foreach (var wire in wires)
         {
