@@ -81,12 +81,9 @@ public class ElectricityWireColors : IModApi
             if (isOn == false) return;
             World world = GameManager.Instance.World;
             Vector3i pos = new Vector3i(__instance.GetEndPosition());
-            if (world.GetChunkFromWorldPos(pos) is Chunk chunk)
+            if (world.GetTileEntity(pos) is TileEntityPowered tileEntity)
             {
-                if (world.GetTileEntity(chunk.ClrIdx, pos) is TileEntityPowered tileEntity)
-                {
-                    UpdateWireColor(__instance, tileEntity);
-                }
+                UpdateWireColor(__instance, tileEntity);
             }
         }
     }
@@ -113,7 +110,7 @@ public class ElectricityWireColors : IModApi
     [HarmonyPatch("IsPoweredChanged")]
     public class PowerItem_IsPoweredChanged
     {
-        static void Postfix(PowerConsumer __instance,
+        static void Postfix(PowerItem __instance,
             bool newPowered, ref bool ___isPowered)
         {
             // Sometimes this is set right after we ran
