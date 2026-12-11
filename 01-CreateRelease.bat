@@ -30,9 +30,9 @@ xcopy UIAtlases build\%NAME%\UIAtlases\ /S
 
 cd build
 echo Packaging %NAME%-%VERSION%.zip
-powershell Compress-Archive %NAME% %NAME%-%VERSION%-V2.0.zip -Force
+powershell Compress-Archive %NAME% %NAME%-%VERSION%-V3.4.zip -Force
 cd ..
 
 SET RV=%ERRORLEVEL%
-if "%CI%"=="" pause
+if not defined CI pause
 exit /B %RV%
